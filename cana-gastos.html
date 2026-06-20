@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Caná Gastos" />
+  <title>Caná · Gastos</title>
+  <style>
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #E8C97A;
+      --bg: #FAF8F3;
+      --bg2: #F2EDE3;
+      --bg3: #EAE3D6;
+      --text: #1C1A16;
+      --text2: #6B6456;
+      --text3: #9C9080;
+      --border: rgba(0,0,0,0.09);
+      --border2: rgba(0,0,0,0.14);
+      --danger: #C0392B;
+      --success: #1D6A45;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #16140F;
+        --bg2: #1E1C16;
+        --bg3: #28261E;
+        --text: #F5EFE0;
+        --text2: #A89E88;
+        --text3: #6E6555;
+        --border: rgba(255,255,255,0.08);
+        --border2: rgba(255,255,255,0.13);
+        --danger: #E05C4B;
+        --success: #4DB87A;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: calc(70px + var(--safe-bottom));
+    }
+    /* TOP BAR */
+    .topbar {
+      background: var(--bg);
+      padding: calc(var(--safe-top) + 16px) 20px 14px;
+      border-bottom: 0.5px solid var(--border2);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.3px; }
+    .topbar h1 span { color: var(--gold); }
+    .topbar-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
+    /* METRICS */
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 16px;
+    }
+    .metric {
+      background: var(--bg2);
+      border-radius: var(--radius);
+      padding: 14px;
+      border: 0.5px solid var(--border);
+    }
+    .metric-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 5px; }
+    .metric-val { font-size: 22px; font-weight: 600; letter-spacing: -0.5px; color: var(--text); }
+    .metric-val.danger { color: var(--danger); }
+    /* TABS */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0; right: 0;
+      background: var(--bg);
+      border-top: 0.5px solid var(--border2);
+      display: flex;
+      padding-bottom: var(--safe-bottom);
+      z-index: 100;
+    }
+    .nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 10px 0;
+      font-size: 10px;
+      color: var(--text3);
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .nav-btn.active { color: var(--gold); }
+    .nav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    /* SECTION */
+    .section {
+      background: var(--bg2);
+      border-radius: var(--radius);
+      border: 0.5px solid var(--border);
+      margin: 0 16px 12px;
+      overflow: hidden;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text2);
+      padding: 14px 16px 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 0.5px solid var(--border);
+    }
+    /* FORM */
+    .form-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .field label { display: block; font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: var(--bg3);
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 16px;
+      color: var(--text);
+      font-family: inherit;
+      -webkit-appearance: none;
+      appearance: none;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--gold);
+    }
+    .field textarea { resize: none; height: 72px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-submit {
+      width: 100%;
+      background: var(--gold);
+      color: #1C1A16;
+      border: none;
+      border-radius: var(--radius);
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      margin: 0 16px 16px;
+      width: calc(100% - 32px);
+      transition: background 0.15s;
+    }
+    .btn-submit:active { background: var(--gold-light); }
+    /* LISTA */
+    .gasto-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .gasto-item:last-child { border-bottom: none; }
+    .gasto-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .gasto-info { flex: 1; min-width: 0; }
+    .gasto-nombre { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gasto-meta { font-size: 12px; color: var(--text3); margin-top: 2px; }
+    .gasto-monto { text-align: right; flex-shrink: 0; }
+    .gasto-monto-val { font-size: 15px; font-weight: 600; }
+    .gasto-monto-sub { font-size: 11px; color: var(--text3); }
+    .btn-del {
+      background: none;
+      border: none;
+      color: var(--text3);
+      cursor: pointer;
+      padding: 4px;
+      font-size: 18px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .empty { text-align: center; padding: 32px 16px; color: var(--text3); font-size: 14px; }
+    /* BADGES */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    /* FILTERS */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      flex-shrink: 0;
+      background: var(--bg2);
+      border: 0.5px solid var(--border2);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 13px;
+      color: var(--text2);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .filter-chip.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #1C1A16;
+      font-weight: 600;
+    }
+    /* RESUMEN */
+    .resumen-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 16px;
+      border-bottom: 0.5px solid var(--border);
+      font-size: 14px;
+    }
+    .resumen-row:last-child { border-bottom: none; }
+    .resumen-label { color: var(--text2); }
+    .resumen-val { font-weight: 600; }
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: calc(70px + var(--safe-bottom) + 12px);
+      left: 50%; transform: translateX(-50%);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.25s;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; }
+    /* COLORS por categoría */
+    .dot-suscripcion { background: #7F77DD; }
+    .dot-servicio    { background: #378ADD; }
+    .dot-herramienta { background: #639922; }
+    .dot-marketing   { background: #BA7517; }
+    .dot-operacion   { background: #1D9E75; }
+    .dot-otro        { background: #888780; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>Caná <span>·</span> Gastos</h1>
+  <div class="topbar-sub" id="topbar-sub">Cargando...</div>
+</div>
+
+<!-- TAB: INICIO -->
+<div class="tab-content active" id="tab-inicio">
+  <div class="metrics" id="metrics"></div>
+
+  <div class="section">
+    <div class="section-title">Recurrentes este mes</div>
+    <div id="lista-recurrentes"></div>
+  </div>
+</div>
+
+<!-- TAB: GASTOS -->
+<div class="tab-content" id="tab-gastos">
+  <div class="filter-bar" id="filter-bar">
+    <div class="filter-chip active" onclick="setFiltro('',this)">Todos</div>
+    <div class="filter-chip" onclick="setFiltro('suscripcion',this)">Suscripción</div>
+    <div class="filter-chip" onclick="setFiltro('servicio',this)">Servicio</div>
+    <div class="filter-chip" onclick="setFiltro('herramienta',this)">Herramienta</div>
+    <div class="filter-chip" onclick="setFiltro('marketing',this)">Marketing</div>
+    <div class="filter-chip" onclick="setFiltro('operacion',this)">Operación</div>
+    <div class="filter-chip" onclick="setFiltro('otro',this)">Otro</div>
+  </div>
+  <div class="section">
+    <div id="lista-gastos"></div>
+  </div>
+</div>
+
+<!-- TAB: NUEVO -->
+<div class="tab-content" id="tab-nuevo">
+  <div style="height:16px"></div>
+  <div class="section">
+    <div class="section-title">Registrar gasto</div>
+    <div class="form-body">
+      <div class="field">
+        <label>Nombre *</label>
+        <input type="text" id="f-nombre" placeholder="Ej: Supabase, Figma, Google Ads…" />
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Monto *</label>
+          <input type="number" id="f-monto" placeholder="0.00" step="0.01" min="0" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label>Moneda</label>
+          <select id="f-moneda">
+            <option value="USD">USD</option>
+            <option value="COP">COP</option>
+            <option value="EUR">EUR</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Categoría</label>
+          <select id="f-cat">
+            <option value="suscripcion">Suscripción</option>
+            <option value="servicio">Servicio</option>
+            <option value="herramienta">Herramienta</option>
+            <option value="marketing">Marketing</option>
+            <option value="operacion">Operación</option>
+            <option value="otro">Otro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Frecuencia</label>
+          <select id="f-frec">
+            <option value="mensual">Mensual</option>
+            <option value="anual">Anual</option>
+            <option value="unico">Único</option>
+            <option value="semanal">Semanal</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Fecha *</label>
+        <input type="date" id="f-fecha" />
+      </div>
+      <div class="field">
+        <label>Notas</label>
+        <textarea id="f-notas" placeholder="Cuenta, para qué sirve, login…"></textarea>
+      </div>
+    </div>
+  </div>
+  <button class="btn-submit" onclick="guardarGasto()">Guardar gasto</button>
+</div>
+
+<!-- TAB: RESUMEN -->
+<div class="tab-content" id="tab-resumen">
+  <div class="metrics" id="metrics-resumen" style="padding:16px"></div>
+  <div class="section">
+    <div class="section-title">Por categoría · mensual</div>
+    <div id="resumen-cat"></div>
+  </div>
+  <div class="section">
+    <div class="section-title">Mayor gasto mensual</div>
+    <div id="resumen-top"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-inicio" onclick="goTab('inicio')">
+    <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+    Inicio
+  </button>
+  <button class="nav-btn" id="nav-gastos" onclick="goTab('gastos')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M9 13h1m4 0h1"/></svg>
+    Gastos
+  </button>
+  <button class="nav-btn" id="nav-nuevo" onclick="goTab('nuevo')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+    Nuevo
+  </button>
+  <button class="nav-btn" id="nav-resumen" onclick="goTab('resumen')">
+    <svg viewBox="0 0 24 24"><path d="M4 20V10M8 20V4M12 20v-6M16 20V8M20 20v-4"/></svg>
+    Resumen
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'cana-gastos-v1';
+let gastos = [];
+let filtroActivo = '';
+
+const cats = { suscripcion:'Suscripción', servicio:'Servicio', herramienta:'Herramienta', marketing:'Marketing', operacion:'Operación', otro:'Otro' };
+const freqs = { mensual:'Mensual', anual:'Anual', unico:'Único', semanal:'Semanal' };
+
+function cargar() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) gastos = JSON.parse(raw);
+  } catch(e) { gastos = []; }
+  const hoy = new Date().toISOString().split('T')[0];
+  document.getElementById('f-fecha').value = hoy;
+  render();
+}
+
+function guardarLS() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(gastos)); } catch(e) {}
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function goTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+  if (tab === 'resumen') renderResumen();
+  if (tab === 'gastos') renderLista();
+  if (tab === 'inicio') renderInicio();
+  window.scrollTo(0, 0);
+}
+
+function setFiltro(cat, el) {
+  filtroActivo = cat;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderLista();
+}
+
+function montoMensual(g) {
+  if (g.frecuencia === 'mensual') return g.monto;
+  if (g.frecuencia === 'anual')   return g.monto / 12;
+  if (g.frecuencia === 'semanal') return g.monto * 4.33;
+  return 0;
+}
+
+function guardarGasto() {
+  const nombre = document.getElementById('f-nombre').value.trim();
+  const monto  = parseFloat(document.getElementById('f-monto').value);
+  const fecha  = document.getElementById('f-fecha').value;
+  if (!nombre) { toast('Ingresa el nombre'); return; }
+  if (!monto || monto <= 0) { toast('Ingresa un monto válido'); return; }
+  if (!fecha) { toast('Selecciona una fecha'); return; }
+  gastos.unshift({
+    id: Date.now(),
+    nombre,
+    monto,
+    categoria: document.getElementById('f-cat').value,
+    fecha,
+    frecuencia: document.getElementById('f-frec').value,
+    moneda: document.getElementById('f-moneda').value,
+    notas: document.getElementById('f-notas').value.trim()
+  });
+  guardarLS();
+  document.getElementById('f-nombre').value = '';
+  document.getElementById('f-monto').value = '';
+  document.getElementById('f-notas').value = '';
+  toast('Gasto guardado ✓');
+  goTab('inicio');
+}
+
+function eliminar(id) {
+  if (!confirm('¿Eliminar este gasto?')) return;
+  gastos = gastos.filter(g => g.id !== id);
+  guardarLS();
+  render();
+  toast('Eliminado');
+}
+
+function gastoHTML(g, showDel = true) {
+  const mm = montoMensual(g);
+  const sub = mm > 0 ? `~$${mm.toFixed(2)}/mes · ` : '';
+  return `
+    <div class="gasto-item">
+      <div class="gasto-dot dot-${g.categoria}"></div>
+      <div class="gasto-info">
+        <div class="gasto-nombre">${g.nombre}</div>
+        <div class="gasto-meta">${sub}${cats[g.categoria]} · ${freqs[g.frecuencia]}</div>
+      </div>
+      <div class="gasto-monto">
+        <div class="gasto-monto-val">$${g.monto.toFixed(2)}</div>
+        <div class="gasto-monto-sub">${g.moneda}</div>
+      </div>
+      ${showDel ? `<button class="btn-del" onclick="eliminar(${g.id})" aria-label="Eliminar">×</button>` : ''}
+    </div>`;
+}
+
+function renderInicio() {
+  const totalMes = gastos.reduce((s, g) => s + montoMensual(g), 0);
+  const totalAno = totalMes * 12;
+  const recurrentes = gastos.filter(g => g.frecuencia !== 'unico').length;
+  document.getElementById('metrics').innerHTML = `
+    <div class="metric"><div class="metric-label">Mensual estimado</div><div class="metric-val danger">$${totalMes.toFixed(2)}</div></div>
+    <div class="metric"><div class="metric-label">Anual estimado</div><div class="metric-val">$${totalAno.toFixed(2)}</div></div>
+    <div class="metric"><div class="metric-label">Total gastos</div><div class="metric-val">${gastos.length}</div></div>
+    <div class="metric"><div class="metric-label">Recurrentes</div><div class="metric-val">${recurrentes}</div></div>
+  `;
+  document.getElementById('topbar-sub').textContent = gastos.length + ' gastos · actualizado ahora';
+  const rec = gastos.filter(g => g.frecuencia !== 'unico').slice(0, 5);
+  document.getElementById('lista-recurrentes').innerHTML = rec.length
+    ? rec.map(g => gastoHTML(g)).join('')
+    : '<div class="empty">Sin gastos recurrentes aún</div>';
+}
+
+function renderLista() {
+  const lista = filtroActivo ? gastos.filter(g => g.categoria === filtroActivo) : gastos;
+  document.getElementById('lista-gastos').innerHTML = lista.length
+    ? lista.map(g => gastoHTML(g)).join('')
+    : '<div class="empty">Sin gastos en esta categoría</div>';
+}
+
+function renderResumen() {
+  const totalMes = gastos.reduce((s, g) => s + montoMensual(g), 0);
+  const unicos = gastos.filter(g => g.frecuencia === 'unico').reduce((s,g)=>s+g.monto,0);
+  document.getElementById('metrics-resumen').innerHTML = `
+    <div class="metric"><div class="metric-label">Costo mensual</div><div class="metric-val danger">$${totalMes.toFixed(2)}</div></div>
+    <div class="metric"><div class="metric-label">Pagos únicos</div><div class="metric-val">$${unicos.toFixed(2)}</div></div>
+    <div class="metric"><div class="metric-label">Costo anual</div><div class="metric-val">$${(totalMes*12).toFixed(2)}</div></div>
+    <div class="metric"><div class="metric-label">Gastos totales</div><div class="metric-val">${gastos.length}</div></div>
+  `;
+  const porCat = {};
+  gastos.forEach(g => { porCat[g.categoria] = (porCat[g.categoria]||0) + montoMensual(g); });
+  document.getElementById('resumen-cat').innerHTML = Object.entries(porCat)
+    .sort((a,b) => b[1]-a[1])
+    .map(([k,v]) => `
+      <div class="resumen-row">
+        <span class="resumen-label"><span class="gasto-dot dot-${k}" style="display:inline-block;margin-right:8px;vertical-align:middle"></span>${cats[k]||k}</span>
+        <span class="resumen-val">$${v.toFixed(2)}/mes</span>
+      </div>`).join('') || '<div class="empty">Sin datos</div>';
+  const top = [...gastos].filter(g=>g.frecuencia!=='unico').sort((a,b)=>montoMensual(b)-montoMensual(a)).slice(0,5);
+  document.getElementById('resumen-top').innerHTML = top.length
+    ? top.map(g => `
+      <div class="resumen-row">
+        <span class="resumen-label">${g.nombre}</span>
+        <span class="resumen-val">$${montoMensual(g).toFixed(2)}/mes</span>
+      </div>`).join('')
+    : '<div class="empty">Sin recurrentes</div>';
+}
+
+function render() { renderInicio(); renderLista(); }
+
+cargar();
+</script>
+</body>
+</html>
